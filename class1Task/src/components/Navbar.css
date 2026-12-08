@@ -1,0 +1,50 @@
+.navbar {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.navbar .logo {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #0f172a;
+}
+.navbar .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.navbar a {
+  text-decoration: none;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+.navbar a:active, .navbar a :hover {
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.book-btn {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14x;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s ease;
+}
+.book-btn:hover {
+  background-color: #1e293b;
+}/*# sourceMappingURL=Navbar.css.map */
