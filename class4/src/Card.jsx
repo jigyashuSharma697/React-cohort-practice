@@ -1,10 +1,17 @@
 // Card.jsx
 import React from 'react'
 
-const Card = ({n,a}) => {
+const Card = () => {
+
+  function btnClicked(){
+    console.log('Button is Clicked!!!');
+  }
+
   return (
-    <div className='bg-white border-2 border-red-500 m-2 rounded-2xl w-25 py-5 px-10  flex justify-center items-center'>
-      <h1 className='text-2xl font-semibold flex'>{n} , {a}</h1>
+    <div className='h-screen w-full flex justify-center items-center bg-black'>
+      <button
+      onClick={btnClicked}
+      className='m-2 p-[15px_40px] bg-amber-950 text-white text-[16px] border-2 border-white border-solid cursor-pointer active:scale-[0.95]'>click me</button>
     </div>
   )
 }
