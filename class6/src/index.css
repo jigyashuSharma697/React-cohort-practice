@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+  font-family: "Helvetica Neue", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+form {
+  padding: 20px;
+  border: 2px solid white;
+  background: #ffa4a4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+
+  input {
+    border: 2px solid white;
+  }
+  input, button {
+    cursor: pointer;
+    padding: 5px 10px;
+    font-size: 22px;
+    background-color: #fff;
+
+    &:active {
+      scale: 0.95;
+      background: #71d61f;
+    }
+  }
+}
