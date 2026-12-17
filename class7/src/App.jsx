@@ -6,7 +6,9 @@ const App = () => {
   const [imageURL, setImageURL] = useState("");
   const [userDesc, setUserDesc] = useState("");
 
-  const [allUsers, setAllUsers] = useState([]);
+  const localData = JSON.parse(localStorage.getItem("all-users")) || [];
+
+  const [allUsers, setAllUsers] = useState(localData);
 
   const submitHandler = (e) => {
     e.preventDefault();
@@ -15,6 +17,7 @@ const App = () => {
     oldUsers.push({ userName, userRole, userDesc, imageURL });
 
     setAllUsers(oldUsers);
+    localStorage.setItem("all-users", JSON.stringify(oldUsers));
 
     setImageURL("");
     setUserName("");
@@ -24,8 +27,11 @@ const App = () => {
 
   const deleteHandler = (idx) => {
     const copyUsers = [...allUsers];
+
     copyUsers.splice(idx, 1);
+
     setAllUsers(copyUsers);
+    localStorage.setItem("all-users", JSON.stringify(copyUsers));
   };
 
   return (
@@ -74,7 +80,6 @@ const App = () => {
       <div className="px-4 py-10 flex flex-wrap justify-center gap-6">
         {allUsers.map(function (elem, idx) {
           return (
-            /* 2. Card div me flex flex-col items-center text-center se andar ka sab center hoga */
             <div
               key={idx}
               className="bg-zinc-900 p-5 rounded-lg w-64 flex flex-col items-center text-center"
