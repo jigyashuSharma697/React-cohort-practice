@@ -1,11 +1,18 @@
 import React, { useState } from "react";
 
 const App = () => {
+  const [num, setNum] = useState("");
+  const [AllUsers, setAllUsers] = useState([]);
+
   const submitHandler = (e) => {
     e.preventDefault();
-  };
 
-  const [username, setUsername] = useState("");
+    const oldUsers = [...AllUsers];
+    oldUsers.push(num);
+    setAllUsers(oldUsers);
+    console.log(oldUsers);
+    setNum("");
+  };
 
   return (
     <div>
@@ -16,17 +23,20 @@ const App = () => {
       >
         <input
           type="text"
-          placeholder="Enter your Name"
-          value={username}
-          onChange={(e)=>{
-
-            setUsername(e.target.value)
-          }
-          }
+          placeholder="Enter your name"
+          value={num}
+          onChange={(e) => {
+            setNum(e.target.value);
+          }}
         />
-
         <button>Submit</button>
       </form>
+
+      <div>
+        {AllUsers.map((elem, idx) => {
+          return <h3 key={idx}>{elem}</h3>;
+        })}
+      </div>
     </div>
   );
 };
