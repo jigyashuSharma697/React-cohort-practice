@@ -1,0 +1,16 @@
+localStorage.clear() - to clean localStorage
+localStorage.setItem("Key","Value") - to add new item or overwrite existing ones
+localStorage.setItem("Key","Value") - to get any item
+localStorage.removeItem("Key","Value") - to remove any item
+
+var marks = {
+    maths:60,
+    comp:70,
+    eng:90
+}
+
+localStorage.setItem('marks', JSON.stringify(marks))
+console.log(JSON.parse(localStorage.getItem('marks',marks)))
+
+JSON>stringify : Array/object -> string
+JSON.parse : string -> Array/object 
