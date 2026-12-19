@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@keyframes spinBorder {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatPokemon {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.pokemon-border-spin {
+  animation: spinBorder 4s linear infinite;
+  will-change: transform;
+}
+
+.pokemon-float {
+  animation: floatPokemon 3s ease-in-out infinite;
+  will-change: transform;
+}
