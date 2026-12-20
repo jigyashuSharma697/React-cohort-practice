@@ -22,6 +22,7 @@ const typeColors = {
 };
 
 const PokemonCard = ({ pokemon, isFetching, onSelectEvolution }) => {
+  if (!pokemon) return null;
   const glowColor = typeColors[pokemon.primaryType] || "#34d399";
 
   return (

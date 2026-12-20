@@ -9,21 +9,60 @@
   }
 }
 
-@keyframes floatPokemon {
+@keyframes pokemonFloat {
   0%, 100% {
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0px) scale(1);
   }
   50% {
-    transform: translate3d(0, -8px, 0);
+    transform: translateY(-8px) scale(1.03);
+  }
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(48px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-48px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
 .pokemon-border-spin {
-  animation: spinBorder 4s linear infinite;
+  animation: spinBorder 3s linear infinite;
   will-change: transform;
 }
 
 .pokemon-float {
-  animation: floatPokemon 3s ease-in-out infinite;
+  animation: pokemonFloat 2.6s ease-in-out infinite;
   will-change: transform;
+}
+
+.slide-next {
+  animation: slideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.slide-prev {
+  animation: slideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
