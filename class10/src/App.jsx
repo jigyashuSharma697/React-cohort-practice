@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import PokemonCard from "./components/src/components/PokemonCard";
+import PokemonCard from "./components/PokemonCard";
 import PokemonBgmPlayer from "./components/PokemonBgmPlayer";
 
 const extractEvolutions = (chainNode) => {
