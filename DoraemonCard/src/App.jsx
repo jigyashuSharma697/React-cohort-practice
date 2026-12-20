@@ -2,22 +2,122 @@ import React, { useEffect, useRef, useState } from "react";
 import DoraemonPocket from "./components/DoraemonPocket";
 import { gadgetsData } from "./data/gadgetsData";
 
+const melodyNotes = [
+  [523.25, 0.22],
+  [659.25, 0.22],
+  [783.99, 0.22],
+  [1046.5, 0.3],
+  [880.0, 0.22],
+  [1046.5, 0.22],
+  [783.99, 0.42],
+  [659.25, 0.22],
+  [587.33, 0.22],
+  [659.25, 0.22],
+  [783.99, 0.3],
+  [659.25, 0.22],
+  [523.25, 0.42],
+  [587.33, 0.22],
+  [698.46, 0.22],
+  [880.0, 0.3],
+  [783.99, 0.22],
+  [698.46, 0.22],
+  [659.25, 0.42],
+];
+
 const App = () => {
   const [isScreenOpen, setIsScreenOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
   const startXRef = useRef(null);
   const stripRef = useRef(null);
+  const audioCtxRef = useRef(null);
+  const timerRef = useRef(null);
+  const noteIdxRef = useRef(0);
 
   const currentGadget = gadgetsData[activeIndex];
 
+  const getContext = () => {
+    if (!audioCtxRef.current) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioCtxRef.current = new AudioCtx();
+    }
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume();
+    }
+    return audioCtxRef.current;
+  };
+
+  const playTone = (freq, duration, volume = 0.08, type = "triangle") => {
+    if (isMuted) return;
+    const ctx = getContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  };
+
+  const playSwipeSound = () => {
+    if (isMuted) return;
+    playTone(580, 0.08, 0.07, "sine");
+    setTimeout(() => playTone(860, 0.1, 0.07, "sine"), 55);
+  };
+
+  const stopBgm = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const startBgm = () => {
+    stopBgm();
+    const step = () => {
+      if (isMuted) return;
+      const [freq, dur] = melodyNotes[noteIdxRef.current];
+      playTone(freq, dur * 0.9, 0.07, "triangle");
+      noteIdxRef.current = (noteIdxRef.current + 1) % melodyNotes.length;
+      timerRef.current = setTimeout(step, dur * 1000);
+    };
+    step();
+  };
+
+  useEffect(() => {
+    if (isScreenOpen && !isMuted) {
+      startBgm();
+    } else {
+      stopBgm();
+    }
+    return () => stopBgm();
+  }, [isScreenOpen, isMuted]);
+
   const handleNext = () => {
+    playSwipeSound();
     setActiveIndex((prev) => (prev + 1) % gadgetsData.length);
   };
 
   const handlePrev = () => {
+    playSwipeSound();
     setActiveIndex(
       (prev) => (prev - 1 + gadgetsData.length) % gadgetsData.length,
     );
+  };
+
+  const handleOpenPocket = () => {
+    getContext();
+    playTone(523.25, 0.12, 0.1, "sine");
+    setTimeout(() => playTone(783.99, 0.18, 0.1, "sine"), 90);
+    setIsScreenOpen(true);
+  };
+
+  const toggleAudio = () => {
+    getContext();
+    setIsMuted((prev) => !prev);
   };
 
   useEffect(() => {
@@ -31,7 +131,7 @@ const App = () => {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isScreenOpen]);
+  }, [isScreenOpen, isMuted]);
 
   useEffect(() => {
     const container = stripRef.current;
@@ -71,7 +171,7 @@ const App = () => {
             Tap Doraemon to open all {gadgetsData.length} gadgets
           </p>
 
-          <DoraemonPocket onOpenScreen={() => setIsScreenOpen(true)} />
+          <DoraemonPocket onOpenScreen={handleOpenPocket} />
         </div>
       ) : (
         <div className="screen-enter w-full max-w-2xl flex flex-col items-center">
@@ -85,14 +185,25 @@ const App = () => {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsScreenOpen(false)}
-              className="px-3.5 py-2 rounded-full bg-zinc-900 border border-zinc-700 hover:border-sky-400 text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
-            >
-              <span>✕</span>
-              <span>Doraemon</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleAudio}
+                aria-label="Toggle Background Music"
+                className="px-3 py-2 rounded-full bg-zinc-900 border border-zinc-700 hover:border-sky-400 text-xs sm:text-sm font-bold text-amber-300 cursor-pointer active:scale-95 transition-transform"
+              >
+                {isMuted ? "🔇 Off" : "🔊 BGM"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsScreenOpen(false)}
+                className="px-3.5 py-2 rounded-full bg-zinc-900 border border-zinc-700 hover:border-sky-400 text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
+              >
+                <span>✕</span>
+                <span>Doraemon</span>
+              </button>
+            </div>
           </div>
 
           <div className="w-full flex items-center justify-center gap-3 sm:gap-5">
@@ -151,10 +262,6 @@ const App = () => {
                     src={currentGadget.image}
                     alt={currentGadget.name}
                     draggable={false}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = currentGadget.fallbackImage;
-                    }}
                     className="gadget-shake w-full h-full object-contain rounded-xl pointer-events-none"
                   />
                 </div>
@@ -208,7 +315,10 @@ const App = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    playSwipeSound();
+                    setActiveIndex(idx);
+                  }}
                   className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-bold border transition-all cursor-pointer ${
                     active
                       ? "text-white scale-105"
