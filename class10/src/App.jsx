@@ -38,14 +38,17 @@ const App = () => {
   const isDraggingRef = useRef(false);
   const wheelLockRef = useRef(false);
   const stripRef = useRef(null);
+  const bgmRef = useRef(null);
 
   const handleNext = () => {
+    bgmRef.current?.startMusic();
     setSearchError("");
     setSlideDir("next");
     setActiveIndex((prev) => (prev < 1024 ? prev + 1 : 0));
   };
 
   const handlePrev = () => {
+    bgmRef.current?.startMusic();
     setSearchError("");
     setSlideDir("prev");
     setActiveIndex((prev) => (prev > 0 ? prev - 1 : 1024));
@@ -152,6 +155,7 @@ const App = () => {
 
   const handleSearch = async (e) => {
     e.preventDefault();
+    bgmRef.current?.startMusic();
     const query = searchQuery.trim().toLowerCase();
     if (!query) return;
 
@@ -184,6 +188,7 @@ const App = () => {
   };
 
   const handlePointerDown = (e) => {
+    bgmRef.current?.startMusic();
     if (e.target.closest("button")) return;
     pointerStartXRef.current = e.clientX;
     isDraggingRef.current = true;
@@ -226,7 +231,7 @@ const App = () => {
   if (!pokemon) {
     return (
       <div className="min-h-dvh bg-zinc-950 text-zinc-300 flex items-center justify-center font-mono text-sm">
-        <PokemonBgmPlayer />
+        <PokemonBgmPlayer ref={bgmRef} />
         Loading Pokémon...
       </div>
     );
@@ -240,7 +245,7 @@ const App = () => {
           "radial-gradient(circle at 50% 15%, #38bdf822, transparent 55%), radial-gradient(circle at 80% 85%, #f59e0b18, transparent 50%)",
       }}
     >
-      <PokemonBgmPlayer />
+      <PokemonBgmPlayer ref={bgmRef} />
 
       <div className="text-center mb-3 sm:mb-4 mt-7 sm:mt-0">
         <h1 className="text-2xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent tracking-tight">
@@ -315,6 +320,7 @@ const App = () => {
               pokemon={pokemon}
               isFetching={isFetching}
               onSelectEvolution={(targetIndex) => {
+                bgmRef.current?.startMusic();
                 setSlideDir(targetIndex >= activeIndex ? "next" : "prev");
                 setActiveIndex(targetIndex);
               }}
@@ -344,6 +350,7 @@ const App = () => {
               type="button"
               data-active={isCurrent}
               onClick={() => {
+                bgmRef.current?.startMusic();
                 setSlideDir(idx >= activeIndex ? "next" : "prev");
                 setActiveIndex(idx);
               }}

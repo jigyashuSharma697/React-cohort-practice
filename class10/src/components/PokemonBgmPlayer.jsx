@@ -1,12 +1,33 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 const YOUTUBE_VIDEO_ID = "JuYeHPFR3f0";
 
-const PokemonBgmPlayer = () => {
+const PokemonBgmPlayer = forwardRef((_, ref) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isReady, setIsReady] = useState(false);
   const playerRef = useRef(null);
   const containerRef = useRef(null);
+  const userPausedRef = useRef(false);
+
+  const triggerPlay = () => {
+    if (userPausedRef.current) return;
+    if (playerRef.current && typeof playerRef.current.playVideo === "function") {
+      playerRef.current.unMute();
+      playerRef.current.setVolume(100);
+      playerRef.current.playVideo();
+    }
+  };
+
+  useImperativeHandle(ref, () => ({
+    startMusic: () => {
+      triggerPlay();
+    },
+  }));
 
   useEffect(() => {
     let isMounted = true;
@@ -29,7 +50,6 @@ const PokemonBgmPlayer = () => {
         events: {
           onReady: (event) => {
             if (!isMounted) return;
-            setIsReady(true);
             event.target.setVolume(100);
             event.target.unMute();
             event.target.playVideo();
@@ -67,21 +87,19 @@ const PokemonBgmPlayer = () => {
       };
     }
 
-    const unlockOnFirstTouch = () => {
-      if (playerRef.current && typeof playerRef.current.playVideo === "function") {
-        playerRef.current.unMute();
-        playerRef.current.setVolume(100);
-        playerRef.current.playVideo();
-      }
+    const handleFirstGesture = () => {
+      triggerPlay();
     };
 
-    window.addEventListener("pointerdown", unlockOnFirstTouch, { once: true });
-    window.addEventListener("keydown", unlockOnFirstTouch, { once: true });
+    window.addEventListener("pointerdown", handleFirstGesture);
+    window.addEventListener("touchstart", handleFirstGesture);
+    window.addEventListener("keydown", handleFirstGesture);
 
     return () => {
       isMounted = false;
-      window.removeEventListener("pointerdown", unlockOnFirstTouch);
-      window.removeEventListener("keydown", unlockOnFirstTouch);
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("touchstart", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
       if (playerRef.current && typeof playerRef.current.destroy === "function") {
         playerRef.current.destroy();
         playerRef.current = null;
@@ -89,12 +107,17 @@ const PokemonBgmPlayer = () => {
     };
   }, []);
 
-  const toggleMusic = () => {
-    if (!playerRef.current || !isReady) return;
+  const toggleMusic = (e) => {
+    e.stopPropagation();
+    if (!playerRef.current || typeof playerRef.current.playVideo !== "function") {
+      return;
+    }
     if (isPlaying) {
+      userPausedRef.current = true;
       playerRef.current.pauseVideo();
       setIsPlaying(false);
     } else {
+      userPausedRef.current = false;
       playerRef.current.unMute();
       playerRef.current.setVolume(100);
       playerRef.current.playVideo();
@@ -118,6 +141,6 @@ const PokemonBgmPlayer = () => {
       </button>
     </>
   );
-};
+});
 
 export default PokemonBgmPlayer;
