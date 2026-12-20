@@ -2,27 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import DoraemonPocket from "./components/DoraemonPocket";
 import { gadgetsData } from "./data/gadgetsData";
 
-const melodyNotes = [
-  [523.25, 0.22],
-  [659.25, 0.22],
-  [783.99, 0.22],
-  [1046.5, 0.3],
-  [880.0, 0.22],
-  [1046.5, 0.22],
-  [783.99, 0.42],
-  [659.25, 0.22],
-  [587.33, 0.22],
-  [659.25, 0.22],
-  [783.99, 0.3],
-  [659.25, 0.22],
-  [523.25, 0.42],
-  [587.33, 0.22],
-  [698.46, 0.22],
-  [880.0, 0.3],
-  [783.99, 0.22],
-  [698.46, 0.22],
-  [659.25, 0.42],
-];
+const YOUTUBE_VIDEO_ID = "iwncGYFPxmU";
 
 const App = () => {
   const [isScreenOpen, setIsScreenOpen] = useState(false);
@@ -30,71 +10,45 @@ const App = () => {
   const [isMuted, setIsMuted] = useState(false);
   const startXRef = useRef(null);
   const stripRef = useRef(null);
+  const iframeRef = useRef(null);
   const audioCtxRef = useRef(null);
-  const timerRef = useRef(null);
-  const noteIdxRef = useRef(0);
 
   const currentGadget = gadgetsData[activeIndex];
 
-  const getContext = () => {
-    if (!audioCtxRef.current) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      audioCtxRef.current = new AudioCtx();
-    }
-    if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume();
-    }
-    return audioCtxRef.current;
-  };
-
-  const playTone = (freq, duration, volume = 0.08, type = "triangle") => {
-    if (isMuted) return;
-    const ctx = getContext();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+  const sendYouTubeCommand = (func) => {
+    if (!iframeRef.current || !iframeRef.current.contentWindow) return;
+    iframeRef.current.contentWindow.postMessage(
+      JSON.stringify({
+        event: "command",
+        func,
+        args: "",
+      }),
+      "*",
+    );
   };
 
   const playSwipeSound = () => {
     if (isMuted) return;
-    playTone(580, 0.08, 0.07, "sine");
-    setTimeout(() => playTone(860, 0.1, 0.07, "sine"), 55);
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(620, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+    } catch {}
   };
-
-  const stopBgm = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
-  const startBgm = () => {
-    stopBgm();
-    const step = () => {
-      if (isMuted) return;
-      const [freq, dur] = melodyNotes[noteIdxRef.current];
-      playTone(freq, dur * 0.9, 0.07, "triangle");
-      noteIdxRef.current = (noteIdxRef.current + 1) % melodyNotes.length;
-      timerRef.current = setTimeout(step, dur * 1000);
-    };
-    step();
-  };
-
-  useEffect(() => {
-    if (isScreenOpen && !isMuted) {
-      startBgm();
-    } else {
-      stopBgm();
-    }
-    return () => stopBgm();
-  }, [isScreenOpen, isMuted]);
 
   const handleNext = () => {
     playSwipeSound();
@@ -109,15 +63,19 @@ const App = () => {
   };
 
   const handleOpenPocket = () => {
-    getContext();
-    playTone(523.25, 0.12, 0.1, "sine");
-    setTimeout(() => playTone(783.99, 0.18, 0.1, "sine"), 90);
     setIsScreenOpen(true);
+    setIsMuted(false);
+    setTimeout(() => sendYouTubeCommand("playVideo"), 500);
   };
 
   const toggleAudio = () => {
-    getContext();
-    setIsMuted((prev) => !prev);
+    if (isMuted) {
+      sendYouTubeCommand("playVideo");
+      setIsMuted(false);
+    } else {
+      sendYouTubeCommand("pauseVideo");
+      setIsMuted(true);
+    }
   };
 
   useEffect(() => {
@@ -126,7 +84,10 @@ const App = () => {
     const onKeyDown = (e) => {
       if (e.key === "ArrowRight") handleNext();
       if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "Escape") setIsScreenOpen(false);
+      if (e.key === "Escape") {
+        sendYouTubeCommand("pauseVideo");
+        setIsScreenOpen(false);
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -197,7 +158,10 @@ const App = () => {
 
               <button
                 type="button"
-                onClick={() => setIsScreenOpen(false)}
+                onClick={() => {
+                  sendYouTubeCommand("pauseVideo");
+                  setIsScreenOpen(false);
+                }}
                 className="px-3.5 py-2 rounded-full bg-zinc-900 border border-zinc-700 hover:border-sky-400 text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
               >
                 <span>✕</span>
@@ -334,6 +298,17 @@ const App = () => {
                 </button>
               );
             })}
+          </div>
+
+          <div className="w-0 h-0 overflow-hidden opacity-0 pointer-events-none absolute">
+            <iframe
+              ref={iframeRef}
+              title="Doraemon BGM"
+              width="200"
+              height="200"
+              allow="autoplay; encrypted-media"
+              src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?enablejsapi=1&autoplay=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&controls=0&rel=0`}
+            />
           </div>
         </div>
       )}
